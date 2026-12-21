@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1720">
+<meta name="robots" content="noindex, nofollow">
+<title>Enrutador móvil</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icono-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="login" class="pantalla oculto">
+  <form id="fLogin" autocomplete="on">
+    <h1>Enrutador <span>móvil</span></h1>
+    <p class="sub">Flota INMEL · Zona 1 y Zona 2</p>
+    <label>Correo<input id="lEmail" type="email" autocomplete="username" required></label>
+    <label>Contraseña<input id="lClave" type="password" autocomplete="current-password" required></label>
+    <button type="submit">Entrar</button>
+    <p id="lError" class="error"></p>
+  </form>
+</div>
+
+<div id="app" class="oculto">
+  <header>
+    <div class="fila1">
+      <input id="dia" type="date" aria-label="Día">
+      <div id="zonas" class="seg">
+        <button data-z="">Todas</button><button data-z="Z1">Z1</button><button data-z="Z2">Z2</button>
+      </div>
+      <button id="btnAct" class="ico" aria-label="Actualizar">⟳</button>
+    </div>
+    <div id="estado" class="estado">Cargando…</div>
+  </header>
+
+  <main>
+    <section id="vSalidas" class="vista"></section>
+    <section id="vAE" class="vista oculto"></section>
+    <section id="vBuscar" class="vista oculto">
+      <input id="qPlaca" type="search" placeholder="Buscar placa (ej. PJS608)" autocapitalize="characters" autocomplete="off">
+      <div id="rBuscar"></div>
+    </section>
+    <section id="vAjustes" class="vista oculto">
+      <h2>Nombres (solo en este celular)</h2>
+      <p class="nota">Si carga el diccionario, este celular muestra el líder junto a cada placa. Los nombres quedan
+        guardados solo en este navegador y no se suben a ningún lado. Quien no tenga el diccionario ve solo placas.</p>
+      <p id="dicInfo" class="nota fuerte"></p>
+      <label class="boton">Cargar diccionario…<input id="dicArchivo" type="file" accept=".json,application/json" hidden></label>
+      <button id="dicBorrar" class="secundario">Borrar nombres de este celular</button>
+      <h2>Sesión</h2>
+      <p id="sesInfo" class="nota"></p>
+      <button id="salir" class="secundario">Cerrar sesión</button>
+      <p class="nota">Los datos se actualizan cada minuto mientras la página está abierta. El GPS de INMEL reporta
+        cada 1 min en movimiento y cada 10–20 min detenido.</p>
+    </section>
+  </main>
+
+  <nav>
+    <button data-v="vSalidas" class="act">🚚<span>Programados</span></button>
+    <button data-v="vAE">🚨<span>Emergencias</span></button>
+    <button data-v="vBuscar">🔎<span>Buscar</span></button>
+    <button data-v="vAjustes">⚙️<span>Ajustes</span></button>
+  </nav>
+
+  <div id="hoja" class="hoja oculto" role="dialog">
+    <div class="hojaCab"><b id="hTit"></b><button id="hCerrar" class="ico" aria-label="Cerrar">✕</button></div>
+    <div id="hCuerpo"></div>
+  </div>
+</div>
+<script src="cumplimiento-motor.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
