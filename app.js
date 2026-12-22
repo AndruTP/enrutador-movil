@@ -409,14 +409,21 @@
     sin_reporte: '#7d8a96', fuera: '#7d8a96', otro: '#8b6fd6', hse: '#f07c1b' };
   const ETQ2 = { ...ETQ, tarde: 'Tarde en base', otro: 'Sin programación', hse: '🦺 HSE' };
   let leafletListo = null;
+  // Primero la copia local (vendor/); si no está, la de cdnjs.
+  const LEAFLET = [['vendor/leaflet/leaflet.css', 'vendor/leaflet/leaflet.js'],
+    ['https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css', 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js']];
+  function cargarDe(css, js) {
+    return new Promise((ok, mal) => {
+      const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = css; document.head.appendChild(l);
+      const sc = document.createElement('script'); sc.src = js;
+      sc.onload = ok; sc.onerror = () => { l.remove(); sc.remove(); mal(); }; document.head.appendChild(sc);
+    });
+  }
   function cargarLeaflet() {
     if (window.L) return Promise.resolve();
     if (leafletListo) return leafletListo;
-    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'vendor/leaflet/leaflet.css'; document.head.appendChild(css);
-    leafletListo = new Promise((ok, mal) => {
-      const sc = document.createElement('script'); sc.src = 'vendor/leaflet/leaflet.js';
-      sc.onload = ok; sc.onerror = () => { leafletListo = null; mal(new Error('No se pudo cargar el mapa.')); }; document.head.appendChild(sc);
-    });
+    leafletListo = cargarDe(...LEAFLET[0]).catch(() => cargarDe(...LEAFLET[1]))
+      .catch(() => { leafletListo = null; throw new Error('No se pudo cargar el mapa (falta la carpeta vendor/leaflet en GitHub y no hay acceso a cdnjs).'); });
     return leafletListo;
   }
   function altoMapa() {
