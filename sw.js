@@ -1,6 +1,6 @@
 /* Guarda solo los archivos de la página (no datos). Primero intenta la red, para recibir siempre la última versión. */
-const CACHE = 'enrutador-movil-v1';
-const ARCHIVOS = ['./', 'index.html', 'app.css', 'app.js', 'cumplimiento-motor.js', 'manifest.webmanifest', 'icono.svg', 'icono-192.png'];
+const CACHE = 'enrutador-movil-v4';
+const ARCHIVOS = ['vendor/leaflet/leaflet.js', 'vendor/leaflet/leaflet.css', './', 'index.html', 'app.css', 'app.js', 'cumplimiento-motor.js', 'manifest.webmanifest', 'icono.svg', 'icono-192.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))));

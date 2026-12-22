@@ -196,6 +196,31 @@
     return r;
   }
 
-  g.Cumple = { corregirPlaca, turno, hm, deducirSitio, hitosProgramado, hitosTurno, paradas, baseDe, R_SITIO, distancia: D };
+  /** Visitas de vehículos HSE al sitio: tramos dentro del radio (uniendo salidas breves ≤ 15 min).
+   *  hse: Map placa -> puntos. Devuelve [{placa, llega, sale, min, paso}] (paso = solo pasó, < 5 min). */
+  function visitasHse(sitio, hse, t0, t1, radio = 200) {
+    const out = [];
+    if (!sitio) return out;
+    for (const [placa, pts] of hse) {
+      // Un hueco de reportes dentro del sitio no corta la visita; solo la corta estar FUERA más de 15 min.
+      let a = null, b = null, fuera = null;
+      const cerrar = () => { if (a != null) out.push({ placa, llega: a, sale: b, min: (b - a) / 60000, paso: (b - a) < 5 * 60000 }); a = null; fuera = null; };
+      for (const p of pts) {
+        if (p.t < t0 || p.t > t1) continue;
+        if (D(p, sitio) <= radio) {
+          if (a != null && fuera != null && p.t - fuera > 15 * 60000) cerrar();
+          if (a == null) a = p.t;
+          b = p.t; fuera = null;
+        } else if (a != null) {
+          if (fuera == null) fuera = p.t;
+          else if (p.t - fuera > 15 * 60000) cerrar();
+        }
+      }
+      cerrar();
+    }
+    return out.sort((x, y) => x.llega - y.llega);
+  }
+
+  g.Cumple = { corregirPlaca, visitasHse, turno, hm, deducirSitio, hitosProgramado, hitosTurno, paradas, baseDe, R_SITIO, distancia: D };
   if (typeof module !== 'undefined') module.exports = g.Cumple;
 })(typeof window !== 'undefined' ? window : globalThis);

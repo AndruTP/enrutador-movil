@@ -38,6 +38,11 @@
   <main>
     <section id="vSalidas" class="vista"></section>
     <section id="vAE" class="vista oculto"></section>
+    <section id="vHse" class="vista oculto"></section>
+    <section id="vMapa" class="vista oculto">
+      <div id="mapaBarra"></div>
+      <div id="mapa"></div>
+    </section>
     <section id="vBuscar" class="vista oculto">
       <input id="qPlaca" type="search" placeholder="Buscar placa (ej. PJS608)" autocapitalize="characters" autocomplete="off">
       <div id="rBuscar"></div>
@@ -59,7 +64,9 @@
 
   <nav>
     <button data-v="vSalidas" class="act">🚚<span>Programados</span></button>
-    <button data-v="vAE">🚨<span>Emergencias</span></button>
+    <button data-v="vAE">🚨<span>AE</span></button>
+    <button data-v="vHse">🦺<span>HSE</span></button>
+    <button data-v="vMapa">🗺️<span>Mapa</span></button>
     <button data-v="vBuscar">🔎<span>Buscar</span></button>
     <button data-v="vAjustes">⚙️<span>Ajustes</span></button>
   </nav>
