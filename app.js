@@ -406,7 +406,7 @@
   // ------------------------------------------------------------------ mapa (Leaflet se carga solo al abrirlo)
   const COL = { en_sitio: '#1f9e8c', salio: '#1f9e8c', en_bodega: '#1f9e8c', en_camino: '#2f7fd1', fuera_sitio: '#2f7fd1', en_calle: '#2f7fd1',
     en_base: '#d49a2a', volvio_base: '#d49a2a', no_ha_salido: '#d49a2a', tarde: '#d9453b', terminado: '#7d8a96', antes: '#7d8a96',
-    sin_reporte: '#7d8a96', fuera: '#7d8a96', otro: '#8b6fd6', hse: '#f07c1b' };
+    sin_reporte: '#7d8a96', fuera: '#7d8a96', otro: '#37474f', hse: '#f07c1b' };
   const ETQ2 = { ...ETQ, tarde: 'Tarde en base', otro: 'Sin programación', hse: '🦺 HSE' };
   let leafletListo = null;
   // Primero la copia local (vendor/); si no está, la de cdnjs.
@@ -447,6 +447,12 @@
         L.circle([b.lat, b.lng], { radius: b.radio_m, color: '#d49a2a', weight: 1, fillOpacity: 0.08, interactive: false }).addTo(m);
         L.marker([b.lat, b.lng], { icon: L.divIcon({ className: 'sitioIco', html: '🏭', iconSize: [24, 24] }), interactive: false }).addTo(m);
       }
+      // Fondo tenue (gris) por defecto para que resalten los vehículos; el botón 🎨 le devuelve el color.
+      const color = L.DomUtil.create('button', 'miPos btnColor'); color.title = 'Color del mapa';
+      const aplicarColor = () => { const c = ls.get('mapaColor', false); $('mapa').classList.toggle('tenue', !c); color.innerHTML = c ? '◐' : '🎨'; };
+      $('mapa').appendChild(color); L.DomEvent.disableClickPropagation(color);
+      color.onclick = () => { ls.set('mapaColor', !ls.get('mapaColor', false)); aplicarColor(); };
+      aplicarColor();
       const btn = L.DomUtil.create('button', 'miPos'); btn.innerHTML = '◎'; btn.title = 'Mi ubicación';
       $('mapa').appendChild(btn); L.DomEvent.disableClickPropagation(btn);
       btn.onclick = () => m.locate({ setView: true, maxZoom: 16, enableHighAccuracy: true });
@@ -460,6 +466,9 @@
         if (b) b.onclick = () => { m.closePopup(); abrirDetalle(b.dataset.det); };
       });
       window.addEventListener('resize', altoMapa);
+      // Lejos (zoom bajo) los íconos se achican para no taparse.
+      const escala = () => { const z = m.getZoom(); $('mapa').classList.toggle('zLejos', z < 13); $('mapa').classList.toggle('zMedio', z === 13 || z === 14); };
+      m.on('zoomend', escala); escala();
     }
     pintarMapa();
   }
@@ -486,12 +495,32 @@
       + `<div class="acc"><button data-det="${esc(placa)}">Detalle</button><a href="https://www.google.com/maps/dir/?api=1&destination=${f(p.lat)},${f(p.lng)}" target="_blank" rel="noopener">Maps</a>`
       + `<a href="https://waze.com/ul?ll=${f(p.lat)},${f(p.lng)}&navigate=yes" target="_blank" rel="noopener">Waze</a></div></div>`;
   }
+  // Íconos por tipo de vehículo (silueta blanca sobre el color del estado).
+  const W = 'fill="#fff"';
+  const RUEDAS = (a, b) => `<circle cx="${a}" cy="17" r="2.2" ${W}/><circle cx="${b}" cy="17" r="2.2" ${W}/>`;
+  const SVG = {
+    carro: `<path ${W} d="M3 15.5v-3.2c0-.6.4-1.1 1-1.2l1.6-.3 1.9-3.6c.3-.6.9-.9 1.5-.9h5.9c.6 0 1.2.3 1.5.8l2.3 3.6 1.4.3c.6.1 1 .6 1 1.2v3.3z"/>${RUEDAS(7, 17)}`,
+    camion: `<path ${W} d="M2 5.5h11.5v9.8H2zM14.5 8.5h3.6l3.4 3.8v3H14.5z"/>${RUEDAS(6, 17.5)}`,
+    grua: `<path ${W} d="M2 10.5h11v4.8H2zM14 8.5h3.6l3.4 3.8v3H14z"/><path d="M4 10.5 L12.5 3.5 L13.2 9" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/>${RUEDAS(6, 17.5)}`,
+    moto: `<circle cx="5.5" cy="15.5" r="3.2" fill="none" stroke="#fff" stroke-width="2"/><circle cx="18.5" cy="15.5" r="3.2" fill="none" stroke="#fff" stroke-width="2"/><path ${W} d="M8.5 15l3-5h4l1.4-2.5h2.3v1.6h-1.3L16.6 11l2.4 3.6-1.3.9-2.2-3.1h-2.4L10.4 16z"/>`
+  };
+  function tipoIcono(placa) {
+    const v = S.vehs.get(placa) || {};
+    const t = (v.tipo_vehiculo || '').toUpperCase(), pr = (v.proceso || '').toUpperCase();
+    if (t.includes('MOTO')) return 'moto';
+    if (pr.includes('GRUA') || t.includes('GRUA')) return 'grua';
+    if (t.includes('CAMION') && !t.includes('CAMIONETA') || t.includes('CANASTA') || t.includes('VOLQ')) return 'camion';
+    return 'carro';
+  }
   function marcador(placa, p, { etiqueta = false, grande = false, extra = '' } = {}) {
     const c = S.cat.get(placa), est = c ? c.estado : (S.hsePlacas && S.hsePlacas.has(placa) ? 'hse' : 'otro');
     const viejo = S.res && S.res.ahora && S.res.ahora - p.t > 30 * MIN;
-    const mk = L.circleMarker([p.lat, p.lng], { radius: grande ? 9 : c ? 7 : 5, color: '#fff', weight: 2, fillColor: COL[est] || COL.otro,
-      fillOpacity: viejo ? 0.35 : 0.95, dashArray: viejo ? '3 3' : null }).bindPopup(popupHtml(placa, p, extra));
-    if (etiqueta) mk.bindTooltip(placa, { permanent: true, direction: 'right', offset: [8, 0], className: 'etqPlaca' });
+    const tam = grande ? 34 : c || est === 'hse' ? 28 : 24;
+    const html = `<div class="mk${viejo ? ' viejo' : ''}" style="background:${COL[est] || COL.otro};width:${tam}px;height:${tam}px">`
+      + `<svg viewBox="0 0 24 22" width="${Math.round(tam * 0.68)}" height="${Math.round(tam * 0.62)}">${SVG[tipoIcono(placa)]}</svg></div>`;
+    const mk = L.marker([p.lat, p.lng], { icon: L.divIcon({ className: 'mkCaja', html, iconSize: [tam, tam], iconAnchor: [tam / 2, tam / 2], popupAnchor: [0, -tam / 2] }),
+      zIndexOffset: c ? 500 : est === 'hse' ? 400 : 0, riseOnHover: true }).bindPopup(popupHtml(placa, p, extra));
+    if (etiqueta) mk.bindTooltip(placa, { permanent: true, direction: 'right', offset: [tam / 2, 0], className: 'etqPlaca' });
     return mk.addTo(S.capa);
   }
   const zonaDe = placa => { const c = S.cat.get(placa); return ((c ? c.x.f.zona : (S.vehs.get(placa) || {}).zona) || '').toUpperCase(); };

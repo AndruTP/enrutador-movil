@@ -115,3 +115,10 @@ h2 { font-size: 15px; margin: 18px 0 6px; }
 .crit.alta { background: #3d1c1a; color: #ff7b72; } .crit.media { background: #3a2e14; color: #f0c060; } .crit.baja { background: #12332f; color: #5fd4c0; }
 .hitos a { color: var(--azul); text-decoration: none; }
 .gris { color: var(--tx2); }
+.mkCaja { background: none; border: 0; }
+.mk { border-radius: 50%; border: 2.5px solid #fff; box-shadow: 0 0 0 1.5px #0f1720, 0 2px 6px #000a; display: flex; align-items: center; justify-content: center; }
+.mk.viejo { opacity: .55; border-style: dashed; }
+#mapa.zLejos .mk { transform: scale(.62); }
+#mapa.zMedio .mk { transform: scale(.8); }
+#mapa.tenue .leaflet-tile-pane { filter: grayscale(1) contrast(.85) brightness(1.08); opacity: .6; }
+.btnColor { bottom: 74px; font-size: 18px; }
